@@ -19,6 +19,6 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 set(CMAKE_CXX_SCAN_FOR_MODULES OFF)
 
-add_executable(miniuci src/main.cpp)
+add_executable(miniuci src/board.cpp src/main.cpp)
 
 target_link_libraries(miniuci PRIVATE raylib)
