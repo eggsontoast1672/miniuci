@@ -1,48 +1,15 @@
 # MiniUCI
 
-This chess GUI is not meant to compete with programs like En Croissant or
-Nibbler. This project exists because I had trouble finding a free, open-source,
-not web-based, not electron-based chess GUI for interacting with UCI engines.
+My inspiration for this project came from using other chess GUIs like En Croissant and Nibbler.
+Both of those programs are fully featured and the usage experience is overall good, but I hate that they use Electron.
+Hence, the goal of this project is to create a basic chess GUI that runs natively.
+It will not necessarily have all the same features that other (better) GUIs have, but that's okay.
+This is also a learning experience.
 
-This project is currently in active development, so if you have any
-contributions, don't hesitate to submit a PR.
+I originally wrote this application in Python to get it up and running quickly.
+After a while, I came to my senses and started rewriting the project in a language with semicolons.
+This branch is dedicated to the C++ rewrite.
 
-## Usage
+## Building
 
-Simply install all of the packages listed in the requirements file, then run a
-python interpreter on the `miniuci` directory. Moving pieces works like you'd
-expect. Press space to highlight the best move, it may take some time while the
-engine thinks. Below is a summary of the keybinds:
-
-- `f`: Flip the board orientation
-- `r`: Reset the board to the starting position
-- `space`: Highlight the best move
-- `left arrow`: Undo the last move
-
-## Configuration
-
-To configure the engine, you can change the settings in the
-`settings.json` file. The `engine` key can be set to any UCI
-compatible engine on your PATH. The `limit` setting controls how
-long the engine will search. If the `kind` is `depth`, it will
-search for the specified number of plies. If it is `time`, it will
-search for the specified number of seconds (not milliseconds).
-
-## Agenda
-
-* Installing
-* Improve UI
-    * Active bar grey when checkmate
-    * Multi-pv
-    * Best move arrows
-    * Print material count
-    * Image anti-aliasing
-    * Check indicator
-    * Better selected piece visuals
-* Promotion mechanic
-* Sound effects
-
-## Known Bugs
-
-* Moving a piece does not cancel search
-* Eval bar doesn't reset after full board reset
+This is your standard CMake project.
