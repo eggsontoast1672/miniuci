@@ -4,6 +4,7 @@
 #include <array>
 #include <cstdint>
 #include <optional>
+#include <string_view>
 
 #include <raylib.h>
 
@@ -44,6 +45,8 @@ namespace miniuci {
         static constexpr std::uint32_t NUM_SQUARES = NUM_ROWS * NUM_COLUMNS;
 
         static constexpr int CELL_SIZE = 80;
+
+        static auto from_fen(std::string_view fen) -> Board;
 
         auto render() const noexcept -> void;
 

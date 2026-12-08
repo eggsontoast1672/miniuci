@@ -1,5 +1,6 @@
 #include "board.hpp"
 
+#include <ranges>
 #include <stdexcept>
 
 #include <raylib.h>
@@ -71,6 +72,22 @@ namespace miniuci {
         g_piece_assets.white_pawn = LoadTexture(MINIUCI_ASSET("white-pawn"));
         g_piece_assets.white_queen = LoadTexture(MINIUCI_ASSET("white-queen"));
         g_piece_assets.white_rook = LoadTexture(MINIUCI_ASSET("white-rook"));
+    }
+
+    auto Board::from_fen(std::string_view fen) -> Board {
+        static_assert(false, "todo");
+
+        Board board {};
+        std::size_t piece_index = 0;
+
+        for (const auto [index, c] : std::ranges::views::enumerate(fen)) {
+            if (std::isdigit(c)) {
+                piece_index += c - '0';
+                continue;
+            }
+        }
+
+        return board;
     }
 
     auto Board::render() const noexcept -> void {
