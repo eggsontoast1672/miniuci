@@ -4,7 +4,11 @@
 
 #include <raylib.h>
 
+#define MINIUCI_ASSET(name) ("assets/" name ".png")
+
 namespace miniuci {
+    static PieceAssets g_piece_assets;
+
     static constexpr auto index_to_position(std::size_t index) -> UVec2 {
         return UVec2 {
             .x = static_cast<std::uint32_t>(index % Board::NUM_COLUMNS),
@@ -16,14 +20,57 @@ namespace miniuci {
         return position.y * Board::NUM_COLUMNS + position.x;
     }
 
+    static auto get_piece_texture(Piece piece) -> Texture2D {
+        switch (piece.color) {
+        case PieceColor::Black:
+            switch (piece.kind) {
+            case PieceKind::Bishop: return g_piece_assets.black_bishop;
+            case PieceKind::King: return g_piece_assets.black_king;
+            case PieceKind::Knight: return g_piece_assets.black_knight;
+            case PieceKind::Pawn: return g_piece_assets.black_pawn;
+            case PieceKind::Queen: return g_piece_assets.black_queen;
+            case PieceKind::Rook: return g_piece_assets.black_rook;
+            }
+        case PieceColor::White:
+            switch (piece.kind) {
+            case PieceKind::Bishop: return g_piece_assets.white_bishop;
+            case PieceKind::King: return g_piece_assets.white_king;
+            case PieceKind::Knight: return g_piece_assets.white_knight;
+            case PieceKind::Pawn: return g_piece_assets.white_pawn;
+            case PieceKind::Queen: return g_piece_assets.white_queen;
+            case PieceKind::Rook: return g_piece_assets.white_rook;
+            }
+        }
+
+        throw std::runtime_error{"invalid value of type 'Piece'"};
+    }
+
     auto Piece::render(UVec2 position) const noexcept -> void {
-        DrawRectangle(
-            position.x * Board::CELL_SIZE,
-            position.y * Board::CELL_SIZE,
+        const auto texture = get_piece_texture(*this);
+        const Rectangle source = {0, 0, static_cast<float>(texture.width), static_cast<float>(texture.height)};
+        const Rectangle dest = {
+            static_cast<float>(position.x * Board::CELL_SIZE),
+            static_cast<float>(position.y * Board::CELL_SIZE),
             Board::CELL_SIZE,
-            Board::CELL_SIZE,
-            RED
-        );
+            Board::CELL_SIZE
+        };
+
+        DrawTexturePro(texture, source, dest, {0, 0}, 0, WHITE);
+    }
+
+    auto load_piece_assets() noexcept -> void {
+        g_piece_assets.black_bishop = LoadTexture(MINIUCI_ASSET("black-bishop"));
+        g_piece_assets.black_king = LoadTexture(MINIUCI_ASSET("black-king"));
+        g_piece_assets.black_knight = LoadTexture(MINIUCI_ASSET("black-knight"));
+        g_piece_assets.black_pawn = LoadTexture(MINIUCI_ASSET("black-pawn"));
+        g_piece_assets.black_queen = LoadTexture(MINIUCI_ASSET("black-queen"));
+        g_piece_assets.black_rook = LoadTexture(MINIUCI_ASSET("black-rook"));
+        g_piece_assets.white_bishop = LoadTexture(MINIUCI_ASSET("white-bishop"));
+        g_piece_assets.white_king = LoadTexture(MINIUCI_ASSET("white-king"));
+        g_piece_assets.white_knight = LoadTexture(MINIUCI_ASSET("white-knight"));
+        g_piece_assets.white_pawn = LoadTexture(MINIUCI_ASSET("white-pawn"));
+        g_piece_assets.white_queen = LoadTexture(MINIUCI_ASSET("white-queen"));
+        g_piece_assets.white_rook = LoadTexture(MINIUCI_ASSET("white-rook"));
     }
 
     auto Board::render() const noexcept -> void {

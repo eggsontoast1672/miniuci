@@ -5,6 +5,8 @@
 #include <cstdint>
 #include <optional>
 
+#include <raylib.h>
+
 #include "math.hpp"
 
 namespace miniuci {
@@ -17,6 +19,23 @@ namespace miniuci {
 
         auto render(UVec2 position) const noexcept -> void;
     };
+
+    struct PieceAssets {
+        Texture2D black_bishop;
+        Texture2D black_king;
+        Texture2D black_knight;
+        Texture2D black_pawn;
+        Texture2D black_queen;
+        Texture2D black_rook;
+        Texture2D white_bishop;
+        Texture2D white_king;
+        Texture2D white_knight;
+        Texture2D white_pawn;
+        Texture2D white_queen;
+        Texture2D white_rook;
+    };
+
+    auto load_piece_assets() noexcept -> void;
 
     class Board {
     public:

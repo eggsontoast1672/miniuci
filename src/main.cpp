@@ -33,8 +33,11 @@ static auto draw_grid() -> void {
 }
 
 auto main() -> int {
+    SetTraceLogLevel(LOG_WARNING);
     InitWindow(WINDOW_WIDTH, WINDOW_HEIGHT, "MiniUCI");
     SetTargetFPS(60);
+
+    miniuci::load_piece_assets();
 
     miniuci::Board board;
 
