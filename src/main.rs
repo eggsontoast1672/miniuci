@@ -1,3 +1,4 @@
+mod app;
 mod board;
 
 use macroquad::prelude::*;
@@ -14,13 +15,11 @@ fn window_conf() -> Conf {
 
 #[macroquad::main(window_conf)]
 async fn main() {
-    let mut assets = board::AssetCache::init();
-    let board = chess::Board::default();
+    let mut app = app::State::init();
 
     loop {
         clear_background(BLACK);
-        board::draw_background();
-        board::draw_pieces(board, &mut assets);
+        app.render();
         next_frame().await;
     }
 }
