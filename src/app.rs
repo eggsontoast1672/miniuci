@@ -40,11 +40,10 @@ impl State {
     // few assets that maybe it would be best to eagerly load everything when the app starts.
     pub fn render(&mut self) {
         board::draw_background();
+        board::draw_pieces(self.board_state, &mut self.assets);
 
         if let Some(square) = self.selected_square {
-            board::fill_square(square, RED);
+            board::fill_square(square, RED.with_alpha(0.4));
         }
-
-        board::draw_pieces(self.board_state, &mut self.assets);
     }
 }
