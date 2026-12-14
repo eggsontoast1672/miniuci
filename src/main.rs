@@ -18,6 +18,8 @@ async fn main() {
     let mut app = app::State::init();
 
     loop {
+        app.update();
+
         clear_background(BLACK);
         app.render();
         next_frame().await;

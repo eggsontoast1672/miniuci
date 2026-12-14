@@ -9,6 +9,56 @@ pub const SQUARE_SIZE: f32 = 100.0;
 const SQUARE_COLOR_LIGHT: Color = Color::from_rgba(0xF0, 0xD9, 0xB5, 0xFF);
 const SQUARE_COLOR_DARK: Color = Color::from_rgba(0xB5, 0x88, 0x63, 0xFF);
 
+#[derive(Clone, Copy, PartialEq, Eq, Hash)]
+struct BoardPosition {
+    row: usize,
+    column: usize,
+}
+
+fn to_screen_position(square: chess::Square, orientation: chess::Color) -> Vec2 {
+    let rank_index = square.get_rank().to_index();
+    let file_index = square.get_file().to_index();
+    let (row, column) = match orientation {
+        chess::Color::White => (7 - rank_index, file_index),
+        chess::Color::Black => (rank_index, 7 - file_index),
+    };
+
+    Vec2 {
+        x: column as f32 * SQUARE_SIZE,
+        y: row as f32 * SQUARE_SIZE,
+    }
+}
+
+/// Convert a screen position to a board position, consisting of a row and column index.
+///
+/// TODO: The `BoardPosition` structure is not serving a terribly important purpose right now. I
+/// might remove it and combine this function with `apply_orientation` to improve symmetry with
+/// `to_screen_position`.
+fn to_board_position(position: Vec2) -> BoardPosition {
+    BoardPosition {
+        row: (position.y / SQUARE_SIZE) as usize,
+        column: (position.x / SQUARE_SIZE) as usize,
+    }
+}
+
+/// Convert a board position to a square by applying an orientation.
+fn apply_orientation(position: BoardPosition, orientation: chess::Color) -> chess::Square {
+    let (rank_index, file_index) = match orientation {
+        chess::Color::White => (7 - position.row, position.column),
+        chess::Color::Black => (position.row, 7 - position.column),
+    };
+
+    let rank = chess::Rank::from_index(rank_index);
+    let file = chess::File::from_index(file_index);
+    chess::Square::make_square(rank, file)
+}
+
+/// Convert a screen position to a board square, accounting for orientation.
+pub fn position_to_square(position: Vec2, orientation: chess::Color) -> chess::Square {
+    let board_pos = to_board_position(position);
+    apply_orientation(board_pos, orientation)
+}
+
 type ColorPiece = (chess::Color, chess::Piece);
 
 pub struct AssetCache {
@@ -57,6 +107,13 @@ impl AssetCache {
         self.assets_by_name.insert((color, piece), texture.clone());
         texture
     }
+}
+
+pub fn fill_square(square: chess::Square, color: Color) {
+    // TODO: Assuming black orientation.
+    // TODO: We are inconsistent about pos/position. Check this?
+    let (x, y) = to_screen_position(square, chess::Color::Black).into();
+    draw_rectangle(x, y, SQUARE_SIZE, SQUARE_SIZE, color);
 }
 
 pub fn draw_background() {
