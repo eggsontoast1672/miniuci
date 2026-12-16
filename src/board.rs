@@ -116,7 +116,7 @@ pub fn fill_square(square: chess::Square, color: Color) {
     draw_rectangle(x, y, SQUARE_SIZE, SQUARE_SIZE, color);
 }
 
-pub fn draw_background() {
+fn draw_background() {
     for (x, y) in (0..8).cartesian_product(0..8) {
         let color = if (x + y) % 2 == 0 {
             SQUARE_COLOR_LIGHT
@@ -134,7 +134,7 @@ pub fn draw_background() {
     }
 }
 
-pub fn draw_pieces(board: chess::Board, assets: &mut AssetCache) {
+fn draw_pieces(board: chess::Board, assets: &mut AssetCache) {
     for square in board.combined().clone() {
         // SAFETY: These unwrap calls will never panic since the fact that we got this square right
         // from the bitboard iterator means there must be a piece here.
@@ -154,4 +154,9 @@ pub fn draw_pieces(board: chess::Board, assets: &mut AssetCache) {
             },
         );
     }
+}
+
+pub fn draw(board: chess::Board, assets: &mut AssetCache) {
+    draw_background();
+    draw_pieces(board, assets);
 }
