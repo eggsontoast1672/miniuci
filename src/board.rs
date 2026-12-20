@@ -114,30 +114,63 @@ fn draw_selected_square(selected: Option<chess::Square>) {
     }
 }
 
-fn draw_pieces(board: chess::Board) {
+fn draw_piece_at_position(color: chess::Color, piece: chess::Piece, position: Vec2) {
+    let texture = get_piece_texture(color, piece);
+
+    draw_texture_ex(
+        &texture,
+        position.x,
+        position.y,
+        WHITE,
+        DrawTextureParams {
+            dest_size: Some(Vec2::new(SQUARE_SIZE, SQUARE_SIZE)),
+            ..Default::default()
+        },
+    );
+}
+
+fn draw_piece_at_square(color: chess::Color, piece: chess::Piece, square: chess::Square) {
+    // TODO: Assume black orientation for now.
+    let pos = Vec2 {
+        x: (7 - square.get_file().to_index()) as f32 * SQUARE_SIZE,
+        y: square.get_rank().to_index() as f32 * SQUARE_SIZE,
+    };
+
+    draw_piece_at_position(color, piece, pos);
+}
+
+fn draw_piece_at_mouse(color: chess::Color, piece: chess::Piece) {
+    let mouse_pos: Vec2 = mouse_position().into();
+
+    draw_piece_at_position(color, piece, Vec2 {
+        x: mouse_pos.x - SQUARE_SIZE / 2.0,
+        y: mouse_pos.y - SQUARE_SIZE / 2.0,
+    });
+}
+
+fn draw_pieces(board: chess::Board, selected: Option<chess::Square>) {
+    let mut held_piece: Option<(chess::Color, chess::Piece)> = None;
+
     for square in board.combined().clone() {
         // SAFETY: These unwrap calls will never panic since the fact that we got this square right
         // from the bitboard iterator means there must be a piece here.
         let color = board.color_on(square).unwrap();
         let piece = board.piece_on(square).unwrap();
-        let texture = get_piece_texture(color, piece);
+        if selected == Some(square) {
+            held_piece = Some((color, piece));
+            continue;
+        }
 
-        // TODO: Assume black orientation for now.
-        draw_texture_ex(
-            &texture,
-            (7 - square.get_file().to_index()) as f32 * SQUARE_SIZE,
-            square.get_rank().to_index() as f32 * SQUARE_SIZE,
-            WHITE,
-            DrawTextureParams {
-                dest_size: Some(Vec2::new(SQUARE_SIZE, SQUARE_SIZE)),
-                ..Default::default()
-            },
-        );
+        draw_piece_at_square(color, piece, square);
+    }
+
+    if let Some((color, piece)) = held_piece {
+        draw_piece_at_mouse(color, piece);
     }
 }
 
 pub fn draw(board: chess::Board, selected: Option<chess::Square>) {
     draw_background();
     draw_selected_square(selected);
-    draw_pieces(board);
+    draw_pieces(board, selected);
 }

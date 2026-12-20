@@ -1,8 +1,8 @@
+use macroquad::prelude::*;
+
 mod app;
 mod assets;
 mod board;
-
-use macroquad::prelude::*;
 
 fn window_conf() -> Conf {
     Conf {
