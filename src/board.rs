@@ -1,9 +1,7 @@
-use std::collections::HashMap;
-use std::rc::Rc;
-
 use itertools::Itertools;
 use macroquad::prelude::*;
-use pollster::FutureExt;
+
+use crate::assets;
 
 pub const SQUARE_SIZE: f32 = 100.0;
 const SQUARE_COLOR_LIGHT: Color = Color::from_rgba(0xF0, 0xD9, 0xB5, 0xFF);
@@ -59,54 +57,30 @@ pub fn position_to_square(position: Vec2, orientation: chess::Color) -> chess::S
     apply_orientation(board_pos, orientation)
 }
 
-type ColorPiece = (chess::Color, chess::Piece);
-
-pub struct AssetCache {
-    assets_by_name: HashMap<ColorPiece, Rc<Texture2D>>,
+fn color_to_string(color: chess::Color) -> &'static str {
+    match color {
+        chess::Color::White => "white",
+        chess::Color::Black => "black",
+    }
 }
 
-impl AssetCache {
-    pub fn init() -> Self {
-        Self {
-            assets_by_name: HashMap::new(),
-        }
+fn piece_to_string(piece: chess::Piece) -> &'static str {
+    match piece {
+        chess::Piece::Pawn => "pawn",
+        chess::Piece::Knight => "knight",
+        chess::Piece::Bishop => "bishop",
+        chess::Piece::Rook => "rook",
+        chess::Piece::Queen => "queen",
+        chess::Piece::King => "king",
     }
+}
 
-    fn format_color(color: chess::Color) -> &'static str {
-        match color {
-            chess::Color::White => "white",
-            chess::Color::Black => "black",
-        }
-    }
+fn get_piece_texture(color: chess::Color, piece: chess::Piece) -> Texture2D {
+    let color_str = color_to_string(color);
+    let piece_str = piece_to_string(piece);
+    let name = format!("{color_str}-{piece_str}");
 
-    fn format_piece(piece: chess::Piece) -> &'static str {
-        match piece {
-            chess::Piece::Pawn => "pawn",
-            chess::Piece::Knight => "knight",
-            chess::Piece::Bishop => "bishop",
-            chess::Piece::Rook => "rook",
-            chess::Piece::Queen => "queen",
-            chess::Piece::King => "king",
-        }
-    }
-
-    fn get_asset_path(color: chess::Color, piece: chess::Piece) -> String {
-        let color_str = Self::format_color(color);
-        let piece_str = Self::format_piece(piece);
-
-        format!("assets/{color_str}-{piece_str}.png")
-    }
-
-    fn load(&mut self, color: chess::Color, piece: chess::Piece) -> Rc<Texture2D> {
-        if let Some(texture) = self.assets_by_name.get(&(color, piece)) {
-            return texture.clone();
-        }
-
-        let path = Self::get_asset_path(color, piece);
-        let texture = Rc::new(load_texture(&path).block_on().unwrap());
-        self.assets_by_name.insert((color, piece), texture.clone());
-        texture
-    }
+    assets::get_texture(&name)
 }
 
 pub fn fill_square(square: chess::Square, color: Color) {
@@ -134,13 +108,19 @@ fn draw_background() {
     }
 }
 
-fn draw_pieces(board: chess::Board, assets: &mut AssetCache) {
+fn draw_selected_square(selected: Option<chess::Square>) {
+    if let Some(square) = selected {
+        fill_square(square, RED.with_alpha(0.4));
+    }
+}
+
+fn draw_pieces(board: chess::Board) {
     for square in board.combined().clone() {
         // SAFETY: These unwrap calls will never panic since the fact that we got this square right
         // from the bitboard iterator means there must be a piece here.
         let color = board.color_on(square).unwrap();
         let piece = board.piece_on(square).unwrap();
-        let texture = assets.load(color, piece);
+        let texture = get_piece_texture(color, piece);
 
         // TODO: Assume black orientation for now.
         draw_texture_ex(
@@ -156,7 +136,8 @@ fn draw_pieces(board: chess::Board, assets: &mut AssetCache) {
     }
 }
 
-pub fn draw(board: chess::Board, assets: &mut AssetCache) {
+pub fn draw(board: chess::Board, selected: Option<chess::Square>) {
     draw_background();
-    draw_pieces(board, assets);
+    draw_selected_square(selected);
+    draw_pieces(board);
 }

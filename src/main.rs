@@ -1,4 +1,5 @@
 mod app;
+mod assets;
 mod board;
 
 use macroquad::prelude::*;

@@ -1,18 +1,19 @@
 use macroquad::prelude::*;
 
-use crate::board::{self, AssetCache};
+use crate::assets;
+use crate::board;
 
 pub struct State {
     board_state: chess::Board,
-    assets: AssetCache,
     selected_square: Option<chess::Square>,
 }
 
 impl State {
     pub fn init() -> Self {
+        assets::load_all_textures();
+
         Self {
             board_state: chess::Board::default(),
-            assets: AssetCache::init(),
             selected_square: None,
         }
     }
@@ -39,10 +40,6 @@ impl State {
     // loaded lazily as they are needed, we need to allow this method to mutate state. There are so
     // few assets that maybe it would be best to eagerly load everything when the app starts.
     pub fn render(&mut self) {
-        board::draw(self.board_state, &mut self.assets);
-
-        if let Some(square) = self.selected_square {
-            board::fill_square(square, RED.with_alpha(0.4));
-        }
+        board::draw(self.board_state, self.selected_square);
     }
 }
