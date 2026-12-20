@@ -40,10 +40,6 @@ impl State {
     // loaded lazily as they are needed, we need to allow this method to mutate state. There are so
     // few assets that maybe it would be best to eagerly load everything when the app starts.
     pub fn render(&mut self) {
-        board::draw(self.board_state);
-
-        if let Some(square) = self.selected_square {
-            board::fill_square(square, RED.with_alpha(0.4));
-        }
+        board::draw(self.board_state, self.selected_square);
     }
 }

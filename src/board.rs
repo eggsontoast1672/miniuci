@@ -108,6 +108,12 @@ fn draw_background() {
     }
 }
 
+fn draw_selected_square(selected: Option<chess::Square>) {
+    if let Some(square) = selected {
+        fill_square(square, RED.with_alpha(0.4));
+    }
+}
+
 fn draw_pieces(board: chess::Board) {
     for square in board.combined().clone() {
         // SAFETY: These unwrap calls will never panic since the fact that we got this square right
@@ -130,7 +136,8 @@ fn draw_pieces(board: chess::Board) {
     }
 }
 
-pub fn draw(board: chess::Board) {
+pub fn draw(board: chess::Board, selected: Option<chess::Square>) {
     draw_background();
+    draw_selected_square(selected);
     draw_pieces(board);
 }
