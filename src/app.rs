@@ -24,9 +24,11 @@ impl State {
             // TODO: We assume black orientation for now, but this will change.
             let mouse_square = board::position_to_square(mouse_pos, chess::Color::Black);
 
-            match self.selected_square {
-                Some(square) if square == mouse_square => self.selected_square = None,
-                Some(_) | None => self.selected_square = Some(mouse_square),
+            // Check if there is a black piece on this square. TODO: Check if there is a piece
+            // matching the current orientation on this square.
+            match (self.selected_square, self.board_state.color_on(mouse_square)) {
+                (_, Some(chess::Color::Black)) => self.selected_square = Some(mouse_square),
+                _ => self.selected_square = None,
             }
         }
     }
