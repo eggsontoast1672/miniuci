@@ -26,8 +26,17 @@ impl State {
 
             // Check if there is a black piece on this square. TODO: Check if there is a piece
             // matching the current orientation on this square.
-            match (self.selected_square, self.board_state.color_on(mouse_square)) {
-                (_, Some(chess::Color::Black)) => self.selected_square = Some(mouse_square),
+            match (
+                self.selected_square,
+                self.board_state.color_on(mouse_square),
+            ) {
+                (_, Some(chess::Color::White)) => {
+                    if self.selected_square == Some(mouse_square) {
+                        self.selected_square = None;
+                    } else {
+                        self.selected_square = Some(mouse_square);
+                    }
+                }
                 _ => self.selected_square = None,
             }
         }
